@@ -5,7 +5,7 @@
 #   make clean                 remove generated files
 
 # Module to lint or simulate
-TOP ?= alu
+TOP ?= decoder
 
 # Order matters: files that define shared parameters and types go first
 SRCS := src/alu.sv \
@@ -13,7 +13,7 @@ SRCS := src/alu.sv \
 		src/decoder.sv
 
 # Each module's testbench is tb/<module>_tb.sv, containing module <module>_tb
-TB     := tb/$(TOP)_tb.sv
+TB     := test/$(TOP)_tb.sv
 OBJDIR := build/$(TOP)
 SIM    := $(OBJDIR)/V$(TOP)_tb
 

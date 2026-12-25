@@ -3,14 +3,14 @@ module decoder(
 
     output ALU_FUNCTION alu_function,
     output logic[31:0] alu_input_imm,
-    output logic[5:0] rf_reg_in,
-    output logic[5:0] rf_reg_out,
+    output logic[4:0] rf_reg_in,
+    output logic[4:0] rf_reg_out
 );
 
     // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-4-1-integer-register-immediate-instructions
     // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv-32-64g.html
 
-    logic[5:0] opcode;
+    logic[6:0] opcode;
     logic[11:7] rd;
     logic[14:12] funct3;
     logic[19:15] rs1;
@@ -18,7 +18,7 @@ module decoder(
 
     logic[31:0] i_immediate_sign_extended;
 
-    assign opcode = instruction[5:0];
+    assign opcode = instruction[6:0];
     assign rd = instruction[11:7];
     assign funct3 = instruction[14:12];
     assign rs1 = instruction[19:15];
@@ -33,7 +33,7 @@ module decoder(
         alu_function = NOP;
 
         case (opcode)
-            5'b0010011: begin
+            7'b0010011: begin
                 case (funct3)
                     3'b000: begin
                         alu_function = ADD;
