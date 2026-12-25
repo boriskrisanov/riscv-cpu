@@ -8,7 +8,9 @@ typedef enum {
 module alu (
 	input logic[31:0] a,
 	input logic[31:0] b,
+	input logic[31:0] immediate,
 	input ALU_FUNCTION func,
+	input logic use_immediate,
 	
 	output logic[31:0] out
 );
@@ -16,7 +18,7 @@ module alu (
 	
 	full_adder adder(
 	 .a(a),
-	 .b(b),
+	 .b(use_immediate ? immediate : b),
 	 .out(adder_out)
 	);
 

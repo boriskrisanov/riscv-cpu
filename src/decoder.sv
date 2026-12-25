@@ -31,6 +31,8 @@ module decoder(
     // Lower two bits are always 11
     always_comb begin
         alu_function = NOP;
+        rf_reg_out = 0;
+        alu_input_imm = 0;
 
         case (opcode)
             7'b0010011: begin
