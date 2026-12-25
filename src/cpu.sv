@@ -7,15 +7,19 @@ typedef struct packed {
     logic[4:0] rf_read_addr_b;
     logic rf_read;
     logic rf_write;
+    logic mem_write;
+    logic mem_read;
 } control_signals_t;
 
 module cpu(
     input logic clk,
-    input logic[31:0] mem_read_result,
+    input logic[31:0] mem_read_result_1,
+    input logic[31:0] mem_read_result_2,
     input logic reset,
 
     output logic[31:0] mem_write_data,
-    output logic[31:0] mem_address,
+    output logic[31:0] mem_address_1,
+    output logic[31:0] mem_address_2,
     output logic mem_write
 );
 
@@ -25,13 +29,12 @@ module cpu(
     logic[31:0] pc;
 
     always_ff @(posedge clk) begin
-        instruction <= mem_read_result;
+        instruction <= mem_read_result_1;
         if (reset) pc <= 0;
         else pc <= pc + 'd4;
     end
 
-    assign mem_address = pc;
-    assign mem_write = 0;
+    assign mem_address_1 = pc;
 
     logic[31:0] rf_out_a;
     logic[31:0] rf_out_b;
@@ -47,7 +50,7 @@ module cpu(
         .read_addr_a(control.rf_read_addr_a),
         .read_addr_b(control.rf_read_addr_b),
         .write_addr(control.rf_write_addr),
-        .write_value(alu_out),
+        .write_value(control.mem_read ? mem_read_result_2 : alu_out),
         .read_enable(control.rf_read),
         .write_enable(control.rf_write),
 
@@ -62,5 +65,10 @@ module cpu(
 
         .out(alu_out)
     );
+
+    // Only writes if control line is set
+    assign mem_address_2 = alu_out;
+    assign mem_write_data = rf_out_b;
+    assign mem_write = control.mem_write;
 
 endmodule
