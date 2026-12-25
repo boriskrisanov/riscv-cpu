@@ -2,8 +2,7 @@
 
 typedef enum {
 	ADD,
-	SUB,
-	NEGATE
+	NOP
 } ALU_FUNCTION;
 
 module alu (
