@@ -1,9 +1,4 @@
 module cpu_tb();
-
-    control_signals_t control;
-
-    logic[31:0] instruction;
-
     logic clk;
     logic[31:0] mem_read_result_1;
     logic[31:0] mem_read_result_2;
@@ -34,8 +29,24 @@ module cpu_tb();
     initial begin
         reset = 1;
         tick();
+
         reset = 0;
+
+        // andi x1, x1, 0 
+        mem_read_result_1 = 32'b 000000000000_00001_111_00001_0010011;
         tick();
+        assert(cpu.rf.registers[1] == 0);
+
+        // addi x1, x1, 1
+        mem_read_result_1 = 32'b 000000000001_00001_000_00001_0010011;
+        tick();
+        
+        assert(cpu.control.alu_function == ADD);
+        assert(cpu.control.rf_read_addr_a == 1);
+        assert(cpu.control.rf_write_addr == 1);
+
+        tick();
+        assert(cpu.rf.registers[1] == 1);
     end
 
 endmodule

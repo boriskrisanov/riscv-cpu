@@ -34,7 +34,7 @@ module alu (
 			// end
 			ADD: out = a + b;
 			AND: out = a & b;
-			SUB: out = a - b; // TODO: Use adder (or just use built in)
+			SUB: out = a - b;
 			SLT: out = (a < b) ? 1 : 0;
 			OR: out = a | b;
 			XOR: out = a ^ b;
