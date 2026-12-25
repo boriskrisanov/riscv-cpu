@@ -2,6 +2,12 @@
 
 typedef enum {
 	ADD,
+	AND,
+	OR,
+	XOR,
+	SLL, // shift left
+	SRL, // shift right
+	SRA, // shift right arithmetic
 	NOP
 } ALU_FUNCTION;
 
@@ -27,6 +33,12 @@ module alu (
 			ADD: begin 
 				out = adder_out;
 			end
+			AND: out = a & (use_immediate ? immediate : b);
+			OR: out = a | (use_immediate ? immediate : b);
+			XOR: out = a ^ (use_immediate ? immediate : b);
+			SLL: out = a << (use_immediate ? immediate : b);
+			SRL: out = a >> (use_immediate ? immediate : b);
+			SRA: out = a >>> (use_immediate ? immediate : b);
 			default: out = a;
 		endcase
 	end
