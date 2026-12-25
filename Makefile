@@ -10,9 +10,10 @@ TOP ?= cpu
 
 # Order matters: files that define shared parameters and types go first
 SRCS := src/alu.sv \
+		src/register_file.sv \
+		src/cpu.sv \
         src/adder.sv \
 		src/decoder.sv \
-		src/cpu.sv
 
 # Each module's testbench is tb/<module>_tb.sv, containing module <module>_tb
 TB     := test/$(TOP)_tb.sv
