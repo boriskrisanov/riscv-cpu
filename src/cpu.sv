@@ -25,7 +25,8 @@ module cpu(
     logic[31:0] alu_out;
 
     decoder decoder(
-        
+        .instruction(0),
+        .control(control)
     );
 
     register_file rf(

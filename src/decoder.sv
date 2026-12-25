@@ -2,11 +2,6 @@ module decoder(
     input logic[31:0] instruction,
 
     output control_signals_t control
-    // output ALU_FUNCTION alu_function,
-    // output logic[31:0] alu_input_imm,
-    // output logic alu_use_imm,
-    // output logic[4:0] rf_reg_in,
-    // output logic[4:0] rf_reg_out
 );
 
     // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-4-1-integer-register-immediate-instructions
