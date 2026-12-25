@@ -12,6 +12,7 @@ typedef struct packed {
 module cpu(
     input logic clk,
     input logic[31:0] mem_read_result,
+    input logic reset,
 
     output logic[31:0] mem_write_data,
     output logic[31:0] mem_address,
@@ -20,12 +21,24 @@ module cpu(
 
     control_signals_t control;
 
+    logic[31:0] instruction;
+    logic[31:0] pc;
+
+    always_ff @(posedge clk) begin
+        instruction <= mem_read_result;
+        if (reset) pc <= 0;
+        else pc <= pc + 'd4;
+    end
+
+    assign mem_address = pc;
+    assign mem_write = 0;
+
     logic[31:0] rf_out_a;
     logic[31:0] rf_out_b;
     logic[31:0] alu_out;
 
     decoder decoder(
-        .instruction(0),
+        .instruction(instruction),
         .control(control)
     );
 
