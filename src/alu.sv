@@ -38,9 +38,9 @@ module alu (
 			SLT: out = (a < b) ? 1 : 0;
 			OR: out = a | b;
 			XOR: out = a ^ b;
-			SLL: out = a << b;
-			SRL: out = a >> b;
-			SRA: out = a >>> b;
+			SLL: out = a << (b & 32'h0000001F);
+			SRL: out = a >> (b & 32'h0000001F);
+			SRA: out = a >>> (b & 32'h0000001F); // TODO: Check sign bit
 			default: out = a;
 		endcase
 	end

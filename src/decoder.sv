@@ -157,59 +157,150 @@ module decoder(
     end
 
     always_comb begin
-        control.rf_read_addr_a = 0;
-        // Default: nop/passthrough
+        // nop/passthrough
         control.alu_function = ADD;
         control.alu_input_imm = 0;
-        control.alu_use_imm = 1;
-        control.rf_read = 1;
-        control.rf_write = 1;
+        control.alu_use_imm = 0;
+        // Both zero
+        control.rf_read_addr_a = 0;
         control.rf_read_addr_b = 0;
+        control.rf_read = 1;
+        control.rf_write = 0;
+        control.mem_read = 0;
+        control.mem_write = 0;
 
         case (final_opcode)
+            // Register-immediate
+
             OP_ADDI: begin
                 control.alu_function = ADD;
                 control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_use_imm = 1;
                 control.rf_read_addr_a = rs1;
+                control.rf_write = 1;
             end
             OP_SLTI: begin
                 control.alu_function = SLT;
                 control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_use_imm = 1;
                 control.rf_read_addr_a = rs1;
-             end
+                control.rf_write = 1;
+            end
             OP_XORI: begin
                 control.alu_function = XOR;
                 control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_use_imm = 1;
                 control.rf_read_addr_a = rs1;
-             end
+                control.rf_write = 1;
+            end
             OP_ORI: begin
                 control.alu_function = OR;
                 control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_use_imm = 1;
                 control.rf_read_addr_a = rs1;
-             end
+                control.rf_write = 1;
+            end
             OP_ANDI: begin
                 control.alu_function = AND;
                 control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_use_imm = 1;
                 control.rf_read_addr_a = rs1;
-             end
+                control.rf_write = 1;
+            end
+
+            // Register-register
+
+            OP_ADD: begin 
+                control.alu_function = ADD;
+                control.alu_use_imm = 0;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.rf_write = 1;
+            end
+            OP_SUB: begin 
+                control.alu_function = SUB;
+                control.alu_use_imm = 0;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.rf_write = 1;
+            end
+            OP_SLL: begin 
+                control.alu_function = SLL;
+                control.alu_use_imm = 0;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.rf_write = 1;
+            end
+            OP_SLT: begin 
+                control.alu_function = SLT;
+                control.alu_use_imm = 0;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.rf_write = 1;
+            end
+            OP_SLTU: begin 
+                
+            end
+            OP_XOR: begin 
+                control.alu_function = XOR;
+                control.alu_use_imm = 0;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.rf_write = 1;
+            end
+            OP_SRL: begin 
+                control.alu_function = SRL;
+                control.alu_use_imm = 0;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.rf_write = 1;
+            end
+            OP_SRA: begin 
+                control.alu_function = SRA;
+                control.alu_use_imm = 0;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.rf_write = 1;
+            end
+            OP_OR: begin 
+                control.alu_function = OR;
+                control.alu_use_imm = 0;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.rf_write = 1;
+            end
+            OP_AND: begin 
+                control.alu_function = AND;
+                control.alu_use_imm = 0;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.rf_write = 1;
+            end
+
+            // Load/store
+
             OP_SW: begin
                 // address = rs1 + offset
                 control.alu_function = ADD;
                 control.alu_input_imm = s_offset_sign_extended;
+                control.alu_use_imm = 1;
                 control.rf_read_addr_a = rs1;
                 control.rf_read_addr_b = rs2;
                 control.mem_write = 1;
-             end
+            end
             OP_LW: begin
                 // address = rs1 + offset
                 control.alu_function = ADD;
                 control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_use_imm = 1;
                 control.rf_read_addr_a = rs1;
                 control.mem_read = 1;
                 control.rf_write = 1; // TODO: Can be replaced with zero register
                 control.rf_write_addr = rd;
             end
-            default: begin end
+            default: begin
+                
+             end
         endcase
     end
 

@@ -22,8 +22,8 @@ module cpu_tb();
     );
 
     task tick();
-        #5 clk = 1;
-        #5 clk = 0;
+        #1 clk = 1;
+        #1 clk = 0;
     endtask
 
     initial begin
@@ -38,15 +38,39 @@ module cpu_tb();
         assert(cpu.rf.registers[1] == 0);
 
         // addi x1, x1, 1
-        mem_read_result_1 = 32'b 000000000001_00001_000_00001_0010011;
+        mem_read_result_1 = 32'b000000000001_00001_000_00001_0010011;
         tick();
-        
+
         assert(cpu.control.alu_function == ADD);
         assert(cpu.control.rf_read_addr_a == 1);
         assert(cpu.control.rf_write_addr == 1);
 
+        // addi x1, x1, 7
+        mem_read_result_1 = 32'b000000000111_00001_000_00001_0010011;
+
         tick();
         assert(cpu.rf.registers[1] == 1);
+
+        tick();
+        assert(cpu.rf.registers[1] == 8);
+
+        // Test lw, load into x10, base register x1, offset 25
+        // Address should be 25 + 8 = 33
+
+        mem_read_result_2 = 32'd12345;
+        mem_read_result_1 = 32'b00000011001_00001_010_01010_0000011;
+
+        tick();
+
+        $display(cpu.rf.registers[1]);
+        assert(cpu.rf.registers[1] == 8);
+
+        assert(cpu.control.rf_read_addr_a == 1);
+        assert(cpu.control.alu_use_imm == 1);
+        assert(cpu.control.alu_input_imm == 25);
+        $display(cpu.alu_out);
+        assert(cpu.alu_out == 33);
+
     end
 
 endmodule
