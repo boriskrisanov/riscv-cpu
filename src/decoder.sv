@@ -56,6 +56,7 @@ module decoder(
     logic[6:0] instr_opcode;
     logic[11:7] rd;
     logic[14:12] funct3;
+    logic[31:25] funct7;
     logic[19:15] rs1;
     logic[24:20] rs2;
     logic[31:20] i_immediate;
@@ -68,6 +69,7 @@ module decoder(
     assign instr_opcode = instruction[6:0];
     assign rd = instruction[11:7];
     assign funct3 = instruction[14:12];
+    assign funct7 = instruction[31:25];
     assign rs1 = instruction[19:15];
     assign rs2 = instruction[24:20];
     assign i_immediate = instruction[31:20];
@@ -83,20 +85,75 @@ module decoder(
 
     always_comb begin
         final_opcode = OP_ADDI;
-
-        if (instr_opcode == 7'b0010011) begin
-            if (funct3 == 3'b000) final_opcode = OP_ADDI;
-            else if (funct3 == 3'b010) final_opcode = OP_SLTI;
-            else if (funct3 == 3'b100) final_opcode = OP_XORI;
-            else if (funct3 == 3'b110) final_opcode = OP_ORI;
-            else if (funct3 == 3'b111) final_opcode = OP_ANDI;
-        end
-        else if (instr_opcode == 7'b0100011) begin
-            if (funct3 == 3'b010) final_opcode = OP_SW;
-        end
-        else if (instr_opcode == 7'b0000011) begin
-            if (funct3 == 3'b010) final_opcode = OP_LW;
-        end
+        case (instr_opcode)
+            7'b0110111: final_opcode = OP_LUI;
+            7'b0010111: final_opcode = OP_AUIPC;
+            7'b1101111: final_opcode = OP_JAL; 
+            7'b1100111: final_opcode = OP_JALR;
+            7'b1100011: begin
+                case (funct3)
+                    3'b000: final_opcode = OP_BEQ;
+                    3'b001: final_opcode = OP_BNE;
+                    3'b100: final_opcode = OP_BLT;
+                    3'b110: final_opcode = OP_BGE;
+                    3'b111: final_opcode = OP_BGEU;
+                    default: ;
+                endcase
+            end
+            7'b0000011: begin
+                case (funct3)
+                    3'b000: final_opcode = OP_LB;
+                    3'b001: final_opcode = OP_LH;
+                    3'b010: final_opcode = OP_LW;
+                    3'b100: final_opcode = OP_LBU;
+                    3'b101: final_opcode = OP_LHU;
+                    default: ;
+                endcase
+            end
+            7'b0100011: begin
+                case (funct3)
+                    3'b000: final_opcode = OP_SB;
+                    3'b001: final_opcode = OP_SH;
+                    3'b010: final_opcode = OP_SW;
+                    default: ;
+                endcase
+            end
+            7'b0010011: begin
+                case (funct3)
+                    3'b000: final_opcode = OP_ADDI;
+                    3'b010: final_opcode = OP_SLTI;
+                    3'b011: final_opcode = OP_SLTIU;
+                    3'b100: final_opcode = OP_XORI;
+                    3'b110: final_opcode = OP_ORI;
+                    3'b111: final_opcode = OP_ANDI;
+                    3'b001: final_opcode = OP_SLLI;
+                    3'b101: begin
+                        if (funct7 == 7'b0000000) final_opcode = OP_SRLI;
+                        else if (funct7 == 7'b0100000) final_opcode = OP_SRAI;
+                    end
+                endcase
+            end
+            7'b0110011: begin
+                case (funct3)
+                    3'b000: begin
+                        if (funct7 == 7'b0000000) final_opcode = OP_ADD;
+                        else if (funct7 == 7'b0100000) final_opcode = OP_SUB;
+                    end
+                    3'b001: final_opcode = OP_SLL;
+                    3'b010: final_opcode = OP_SLT;
+                    3'b011: final_opcode = OP_SLTU;
+                    3'b100: final_opcode = OP_XOR;
+                    3'b101: begin
+                        if (funct7 == 7'b0000000) final_opcode = OP_SRL;
+                        else if (funct7 == 7'b0100000) final_opcode = OP_SRA;
+                    end
+                    3'b110: final_opcode = OP_OR;
+                    3'b111: final_opcode = OP_AND;
+                endcase
+            end
+            default: ;
+            // TODO rest
+        endcase
     end
 
     always_comb begin
