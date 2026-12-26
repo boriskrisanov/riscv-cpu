@@ -50,7 +50,13 @@ module cpu_tb();
 
         tick();
         assert(cpu.rf.registers[1] == 1);
+        
+        // nop
+        // addi x0, x0, 0
+        mem_read_result_1 = 32'b000000000000_00000_000_00000_0010011;
 
+        tick();
+        assert(cpu.rf.registers[1] == 8);
         tick();
         assert(cpu.rf.registers[1] == 8);
 
@@ -62,14 +68,19 @@ module cpu_tb();
 
         tick();
 
-        $display(cpu.rf.registers[1]);
-        assert(cpu.rf.registers[1] == 8);
-
         assert(cpu.control.rf_read_addr_a == 1);
         assert(cpu.control.alu_use_imm == 1);
         assert(cpu.control.alu_input_imm == 25);
         $display(cpu.alu_out);
         assert(cpu.alu_out == 33);
+
+        // nop
+        // addi x0, x0, 0
+        mem_read_result_1 = 32'b000000000000_00000_000_00000_0010011;
+        tick();
+
+        // r10 should be 12345
+        assert(cpu.rf.registers[10] == 12345);
 
     end
 
