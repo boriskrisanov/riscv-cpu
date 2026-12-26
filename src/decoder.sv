@@ -1,3 +1,49 @@
+// Note: not RV opcode field
+typedef enum {
+    OP_LUI,
+    OP_AUIPC,
+    OP_JAL,
+    OP_JALR,
+    OP_BEQ,
+    OP_BNE,
+    OP_BLT,
+    OP_BGE,
+    OP_BLTU,
+    OP_BGEU,
+    OP_LB,
+    OP_LH,
+    OP_LW,
+    OP_LBU,
+    OP_LHU,
+    OP_SB,
+    OP_SH,
+    OP_SW,
+    OP_ADDI,
+    OP_SLTI,
+    OP_SLTIU,
+    OP_XORI,
+    OP_ORI,
+    OP_ANDI,
+    OP_SLLI,
+    OP_SRLI,
+    OP_SRAI,
+    OP_ADD,
+    OP_SUB,
+    OP_SLL,
+    OP_SLT,
+    OP_SLTU,
+    OP_XOR,
+    OP_SRL,
+    OP_SRA,
+    OP_OR,
+    OP_AND,
+    OP_FENCE,
+    OP_FENCE_TSO,
+    OP_PAUSE,
+    OP_ECALL,
+    OP_EBREAK
+} OPCODE;
+
 module decoder(
     input logic[31:0] instruction,
 
@@ -7,7 +53,7 @@ module decoder(
     // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-4-1-integer-register-immediate-instructions
     // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv-32-64g.html
 
-    logic[6:0] opcode;
+    logic[6:0] instr_opcode;
     logic[11:7] rd;
     logic[14:12] funct3;
     logic[19:15] rs1;
@@ -19,7 +65,7 @@ module decoder(
     logic[31:0] i_immediate_sign_extended;
     logic[31:0] s_offset_sign_extended;
 
-    assign opcode = instruction[6:0];
+    assign instr_opcode = instruction[6:0];
     assign rd = instruction[11:7];
     assign funct3 = instruction[14:12];
     assign rs1 = instruction[19:15];
@@ -33,6 +79,26 @@ module decoder(
 
     assign control.rf_write_addr = rd;
 
+    OPCODE final_opcode;
+
+    always_comb begin
+        final_opcode = OP_ADDI;
+
+        if (instr_opcode == 7'b0010011) begin
+            if (funct3 == 3'b000) final_opcode = OP_ADDI;
+            else if (funct3 == 3'b010) final_opcode = OP_SLTI;
+            else if (funct3 == 3'b100) final_opcode = OP_XORI;
+            else if (funct3 == 3'b110) final_opcode = OP_ORI;
+            else if (funct3 == 3'b111) final_opcode = OP_ANDI;
+        end
+        else if (instr_opcode == 7'b0100011) begin
+            if (funct3 == 3'b010) final_opcode = OP_SW;
+        end
+        else if (instr_opcode == 7'b0000011) begin
+            if (funct3 == 3'b010) final_opcode = OP_LW;
+        end
+    end
+
     always_comb begin
         control.rf_read_addr_a = 0;
         // Default: nop/passthrough
@@ -43,78 +109,50 @@ module decoder(
         control.rf_write = 1;
         control.rf_read_addr_b = 0;
 
-        case (opcode)
-            7'b0010011: begin
-                case (funct3)
-                    3'b000: begin
-                        // ADDI
-                        control.alu_function = ADD;
-                        control.alu_input_imm = i_immediate_sign_extended;
-                        control.rf_read_addr_a = rs1;
-                    end
-                    3'b010: begin
-                        // SLTI
-                        control.alu_function = SLT;
-                        control.alu_input_imm = i_immediate_sign_extended;
-                        control.rf_read_addr_a = rs1;
-                    end
-                    3'b100: begin
-                        // XORI
-                        control.alu_function = XOR;
-                        control.alu_input_imm = i_immediate_sign_extended;
-                        control.rf_read_addr_a = rs1;
-                    end
-                    3'b110: begin
-                        // ORI
-                        control.alu_function = OR;
-                        control.alu_input_imm = i_immediate_sign_extended;
-                        control.rf_read_addr_a = rs1;
-                    end
-                    3'b111: begin
-                        // ANDI
-                        control.alu_function = AND;
-                        control.alu_input_imm = i_immediate_sign_extended;
-                        control.rf_read_addr_a = rs1;
-                    end
-
-                default: ;
-                endcase
+        case (final_opcode)
+            OP_ADDI: begin
+                control.alu_function = ADD;
+                control.alu_input_imm = i_immediate_sign_extended;
+                control.rf_read_addr_a = rs1;
             end
-
-            7'b0100011: begin
-                case (funct3)
-                    3'b010: begin
-                        // SW
-                        // address = rs1 + offset
-                        control.alu_function = ADD;
-                        control.alu_input_imm = s_offset_sign_extended;
-                        control.rf_read_addr_a = rs1;
-                        control.rf_read_addr_b = rs2;
-                        control.mem_write = 1;
-                    end
-                    default: ;
-                endcase
-
+            OP_SLTI: begin
+                control.alu_function = SLT;
+                control.alu_input_imm = i_immediate_sign_extended;
+                control.rf_read_addr_a = rs1;
+             end
+            OP_XORI: begin
+                control.alu_function = XOR;
+                control.alu_input_imm = i_immediate_sign_extended;
+                control.rf_read_addr_a = rs1;
+             end
+            OP_ORI: begin
+                control.alu_function = OR;
+                control.alu_input_imm = i_immediate_sign_extended;
+                control.rf_read_addr_a = rs1;
+             end
+            OP_ANDI: begin
+                control.alu_function = AND;
+                control.alu_input_imm = i_immediate_sign_extended;
+                control.rf_read_addr_a = rs1;
+             end
+            OP_SW: begin
+                // address = rs1 + offset
+                control.alu_function = ADD;
+                control.alu_input_imm = s_offset_sign_extended;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.mem_write = 1;
+             end
+            OP_LW: begin
+                // address = rs1 + offset
+                control.alu_function = ADD;
+                control.alu_input_imm = i_immediate_sign_extended;
+                control.rf_read_addr_a = rs1;
+                control.mem_read = 1;
+                control.rf_write = 1; // TODO: Can be replaced with zero register
+                control.rf_write_addr = rd;
             end
-
-            7'b0000011: begin
-                case (funct3)
-                    3'b010: begin
-                        // LW
-                        // address = rs1 + offset
-                        control.alu_function = ADD;
-                        control.alu_input_imm = i_immediate_sign_extended;
-                        control.rf_read_addr_a = rs1;
-                        control.mem_read = 1;
-                        control.rf_write = 1; // TODO: Can be replaced with zero register
-                        control.rf_write_addr = rd;
-                    end
-
-                default: ;
-                endcase
-            end
-
-            default: ;
+            default: begin end
         endcase
     end
 
