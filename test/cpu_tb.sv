@@ -28,6 +28,12 @@ module cpu_tb();
         #1 clk = 0;
     endtask
 
+    task cpu_reset();
+        reset = 1;
+        tick();
+        reset = 0;
+    endtask
+
     initial begin
         reset = 1;
         tick();
@@ -85,18 +91,16 @@ module cpu_tb();
 
         // File based tests
 
-        reset = 1;
-        tick();
-        reset = 0;
+        cpu_reset();
 
         $readmemh("build/test_programs/imm_arithmetic.hex", mem);
-        repeat (100) begin
+        repeat (1000) begin // TODO: While instruction is not nop
             mem_read_result_1 = mem[mem_address_1[13:2]];
             tick();
         end
         assert(cpu.rf.registers[1] == 32'h123);
-        $display(cpu.rf.registers[2]);
         assert(cpu.rf.registers[2] == 32'd13984);
+        assert(cpu.rf.registers[3] == 32'd54);
 
     end
 

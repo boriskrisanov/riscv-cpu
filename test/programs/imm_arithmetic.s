@@ -3,4 +3,10 @@ addi x1, x1, 0x123
 
 # Shifts
 addi x2, x0, 874
-slli x2, x2, 4
+slli x2, x2, 4 # Now stores 13984
+
+addi x3, x0, 0
+# Different source and dest
+srli x3, x2, 8 # Should be 13984 >> 8 = 54
+
+# Bitwise
