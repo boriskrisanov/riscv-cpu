@@ -11,6 +11,7 @@ typedef struct packed {
     logic mem_write;
     logic mem_read;
     logic is_jump;
+    logic is_register_jump;
     logic[31:0] jump_offset;
 } control_signals_t;
 
@@ -31,22 +32,24 @@ module cpu(
     logic[31:0] instruction;
     logic[31:0] pc;
 
+    logic[31:0] rf_out_a;
+    logic[31:0] rf_out_b;
+    logic[31:0] alu_out;
+
     fetch fetch(
         .clk(clk),
         .reset(reset),
         .mem_data(mem_read_result_1),
 
         .is_jump(control.is_jump),
+        .is_register_jump(control.is_register_jump),
         .jump_offset(control.jump_offset),
+        .rs1(rf_out_a),
 
         .mem_address(mem_address_1),
         .instruction(instruction),
         .pc_out(pc)
     );
-
-    logic[31:0] rf_out_a;
-    logic[31:0] rf_out_b;
-    logic[31:0] alu_out;
 
     decoder decoder(
         .instruction(instruction),

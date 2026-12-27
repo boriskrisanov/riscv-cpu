@@ -5,7 +5,9 @@ module fetch(
 
     // Provided by decoder, offset is sign extended
     input logic is_jump,
+    input logic is_register_jump,
     input logic[31:0] jump_offset,
+    input logic[31:0] rs1,
 
     output logic[31:0] mem_address, // Requested read address
     output logic[31:0] instruction,
@@ -18,8 +20,11 @@ module fetch(
     always_ff @(posedge clk) begin
         // Set next address
         if (reset) pc <= 0;
-        // offset is multiple of 2 bytes
-        else if (is_jump) pc <= pc + (jump_offset << 32'd1); // TODO: Can be done without shifting by reodering bits in decoder
+        else if (is_jump) begin 
+            if (is_register_jump) pc <= pc + ((jump_offset + rs1) & 32'hFFFFFFFE);
+            // offset is multiple of 2 bytes
+            else pc <= pc + (jump_offset << 32'd1); // TODO: Can be done without shifting by reodering bits in decoder
+        end
         else pc <= pc + 'd4;
     end
 

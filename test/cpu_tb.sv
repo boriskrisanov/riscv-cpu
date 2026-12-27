@@ -92,7 +92,7 @@ module cpu_tb();
         cpu_reset();
 
         $readmemh("build/test_programs/imm_arithmetic.hex", mem);
-        repeat (1000) begin // TODO: While instruction is not nop
+        repeat (1000) begin // TODO: stop on ebreak
             mem_read_result_1 = mem[mem_address_1[13:2]];
             tick();
         end

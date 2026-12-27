@@ -175,6 +175,7 @@ module decoder(
         control.alu_use_pc_as_a = 0;
         control.is_jump = 0;
         control.jump_offset = 0;
+        control.is_register_jump = 0;
 
         control.rf_write_addr = rd; // Write is disabled by default anyway, but rd will already be set
 
@@ -192,6 +193,21 @@ module decoder(
                 // pc' =  pc + (offset << 1) handled by fetch unit
                 control.is_jump = 1;
                 control.jump_offset = j_immediate_sign_extended;
+            end
+            OP_JALR: begin
+                // Store current pc + 4 (next instruction addr) in rd
+                control.alu_function = ADD;
+                control.alu_input_imm = 32'd4;
+                control.alu_use_imm = 1;
+                control.alu_use_pc_as_a = 1;
+                control.rf_write = 1;
+
+                // Fetch unit needs rs1 to compute jump address
+                control.rf_read_addr_a = rs1;
+
+                control.is_jump = 1;
+                control.is_register_jump = 1;
+                control.jump_offset = i_immediate_sign_extended;
             end
 
             // Register-immediate
