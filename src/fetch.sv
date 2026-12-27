@@ -5,7 +5,7 @@ module fetch(
 
     // Provided by decoder, offset is sign extended
     input logic is_jump,
-    input logic[19:0] jump_offset,
+    input logic[31:0] jump_offset,
 
     output logic[31:0] mem_address, // Requested read address
     output logic[31:0] instruction
@@ -18,7 +18,7 @@ module fetch(
         // Set next address
         if (reset) pc <= 0;
         // offset is multiple of 2 bytes
-        else if (is_jump) pc <= pc + (offset << 1); // TODO: Can be done without shifting by reodering bits in decoder
+        else if (is_jump) pc <= pc + (jump_offset << 32'd1); // TODO: Can be done without shifting by reodering bits in decoder
         else pc <= pc + 'd4;
     end
 

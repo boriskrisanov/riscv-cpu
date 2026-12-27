@@ -35,10 +35,8 @@ module cpu_tb();
     endtask
 
     initial begin
-        reset = 1;
-        tick();
-
-        reset = 0;
+        cpu_reset();
+        cpu.rf.registers[1] = 12345;
 
         // andi x1, x1, 0 
         mem_read_result_1 = 32'b000000000000_00001_111_00001_0010011;
@@ -57,7 +55,7 @@ module cpu_tb();
         mem_read_result_1 = 32'b000000000111_00001_000_00001_0010011;
 
         tick();
-        assert(cpu.rf.registers[1] == 1);
+        assert(cpu.rf.registers[1] == 8);
         
         // nop
         // addi x0, x0, 0

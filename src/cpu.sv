@@ -27,7 +27,17 @@ module cpu(
 
     logic[31:0] instruction;
 
-    assign mem_address_1 = pc;
+    fetch fetch(
+        .clk(clk),
+        .reset(reset),
+        .mem_data(mem_read_result_1),
+
+        .is_jump(1'b0),
+        .jump_offset(32'b0),
+
+        .mem_address(mem_address_1),
+        .instruction(instruction)
+    );
 
     logic[31:0] rf_out_a;
     logic[31:0] rf_out_b;
