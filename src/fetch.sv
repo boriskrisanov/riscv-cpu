@@ -8,7 +8,8 @@ module fetch(
     input logic[31:0] jump_offset,
 
     output logic[31:0] mem_address, // Requested read address
-    output logic[31:0] instruction
+    output logic[31:0] instruction,
+    output logic[31:0] pc_out
 );
     // NOTE: See https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-5-control-transfer-instructions
 
@@ -24,5 +25,6 @@ module fetch(
 
     // Immediately output next instruction
     assign mem_address = pc;
+    assign pc_out = pc;
     assign instruction = mem_data;
 endmodule

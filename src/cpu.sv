@@ -2,6 +2,7 @@ typedef struct packed {
     ALU_FUNCTION alu_function;
     logic[31:0] alu_input_imm;
     logic alu_use_imm;
+    logic alu_use_pc_as_a;
     logic[4:0] rf_write_addr;
     logic[4:0] rf_read_addr_a;
     logic[4:0] rf_read_addr_b;
@@ -9,6 +10,8 @@ typedef struct packed {
     logic rf_write;
     logic mem_write;
     logic mem_read;
+    logic is_jump;
+    logic[31:0] jump_offset;
 } control_signals_t;
 
 module cpu(
@@ -26,17 +29,19 @@ module cpu(
     control_signals_t control;
 
     logic[31:0] instruction;
+    logic[31:0] pc;
 
     fetch fetch(
         .clk(clk),
         .reset(reset),
         .mem_data(mem_read_result_1),
 
-        .is_jump(1'b0),
-        .jump_offset(32'b0),
+        .is_jump(control.is_jump),
+        .jump_offset(control.jump_offset),
 
         .mem_address(mem_address_1),
-        .instruction(instruction)
+        .instruction(instruction),
+        .pc_out(pc)
     );
 
     logic[31:0] rf_out_a;
@@ -62,7 +67,7 @@ module cpu(
     );
 
     alu alu(
-        .a(rf_out_a),
+        .a(control.alu_use_pc_as_a ? pc : rf_out_a),
         .b(control.alu_use_imm ? control.alu_input_imm : rf_out_b),
         .func(control.alu_function),
 

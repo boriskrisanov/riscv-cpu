@@ -62,9 +62,12 @@ module decoder(
     logic[31:20] i_immediate;
     logic[31:25] s_offset_high;
     logic[11:7] s_offset_low;
+    logic[20:1] j_immediate;
 
     logic[31:0] i_immediate_sign_extended;
     logic[31:0] s_offset_sign_extended;
+    logic[31:0] j_immediate_sign_extended;
+
 
     assign instr_opcode = instruction[6:0];
     assign rd = instruction[11:7];
@@ -78,6 +81,9 @@ module decoder(
 
     assign i_immediate_sign_extended = i_immediate[31] == 0 ? {20'b0, i_immediate} : {20'b1, i_immediate};
     assign s_offset_sign_extended = s_offset_high[31] == 0 ? {20'b0, s_offset_high, s_offset_low} : {20'b1, s_offset_high, s_offset_low};
+
+    assign j_immediate = {instruction[31], instruction[19:12], instruction[20], instruction[30:21]};
+    assign j_immediate_sign_extended = j_immediate[20] == 0 ? {12'b0, j_immediate} : {12'b1, j_immediate};
 
     OPCODE final_opcode;
 
@@ -166,6 +172,9 @@ module decoder(
         control.rf_write = 0;
         control.mem_read = 0;
         control.mem_write = 0;
+        control.alu_use_pc_as_a = 0;
+        control.is_jump = 0;
+        control.jump_offset = 0;
 
         control.rf_write_addr = rd; // Write is disabled by default anyway, but rd will already be set
 
@@ -175,7 +184,14 @@ module decoder(
 
             OP_JAL: begin
                 // Store current pc + 4 (next instruction addr) in rd
-                // pc' =  pc + (offset << 1)
+                control.alu_function = ADD;
+                control.alu_input_imm = 32'd4;
+                control.alu_use_imm = 1;
+                control.alu_use_pc_as_a = 1;
+                control.rf_write = 1;
+                // pc' =  pc + (offset << 1) handled by fetch unit
+                control.is_jump = 1;
+                control.jump_offset = j_immediate_sign_extended;
             end
 
             // Register-immediate

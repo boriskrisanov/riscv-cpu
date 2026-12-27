@@ -100,6 +100,20 @@ module cpu_tb();
         assert(cpu.rf.registers[2] == 32'd13984);
         assert(cpu.rf.registers[3] == 32'd54);
 
+        cpu_reset();
+
+        $readmemh("build/test_programs/jump.hex", mem);
+        repeat (100) begin
+            mem_read_result_1 = mem[mem_address_1[13:2]];
+            tick();
+        end
+
+        assert(cpu.rf.registers[1] == 5);
+        assert(cpu.rf.registers[2] == 123);
+        assert(cpu.rf.registers[5] == 20);
+
+        cpu_reset();
+
     end
 
 endmodule
