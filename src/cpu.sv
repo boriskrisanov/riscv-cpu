@@ -26,13 +26,6 @@ module cpu(
     control_signals_t control;
 
     logic[31:0] instruction;
-    logic[31:0] pc;
-
-    always_ff @(posedge clk) begin
-        instruction <= mem_read_result_1;
-        if (reset) pc <= 0;
-        else pc <= pc + 'd4;
-    end
 
     assign mem_address_1 = pc;
 
@@ -69,6 +62,6 @@ module cpu(
     // Only writes if control line is set
     assign mem_address_2 = alu_out;
     assign mem_write_data = rf_out_b;
-    assign mem_write = control.mem_write;
+    assign mem_write = control.mem_write && !reset;
 
 endmodule

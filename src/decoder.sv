@@ -170,6 +170,14 @@ module decoder(
         control.rf_write_addr = rd; // Write is disabled by default anyway, but rd will already be set
 
         case (final_opcode)
+            // Unconditional jumps
+            // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-5-1-unconditional-jumps
+
+            OP_JAL: begin
+                // Store current pc + 4 (next instruction addr) in rd
+                // pc' =  pc + (offset << 1)
+            end
+
             // Register-immediate
 
             OP_ADDI: begin
