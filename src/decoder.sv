@@ -79,8 +79,6 @@ module decoder(
     assign i_immediate_sign_extended = i_immediate[31] == 0 ? {20'b0, i_immediate} : {20'b1, i_immediate};
     assign s_offset_sign_extended = s_offset_high[31] == 0 ? {20'b0, s_offset_high, s_offset_low} : {20'b1, s_offset_high, s_offset_low};
 
-    assign control.rf_write_addr = rd;
-
     OPCODE final_opcode;
 
     always_comb begin
@@ -168,6 +166,8 @@ module decoder(
         control.rf_write = 0;
         control.mem_read = 0;
         control.mem_write = 0;
+
+        control.rf_write_addr = rd; // Write is disabled by default anyway, but rd will already be set
 
         case (final_opcode)
             // Register-immediate
