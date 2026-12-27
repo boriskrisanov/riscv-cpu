@@ -207,6 +207,28 @@ module decoder(
                 control.rf_read_addr_a = rs1;
                 control.rf_write = 1;
             end
+            OP_SLLI: begin
+                control.alu_function = SLL;
+                control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_use_imm = 1;
+                control.rf_read_addr_a = rs1;
+                control.rf_write = 1;
+            end
+            OP_SRLI: begin
+                control.alu_function = SRL;
+                control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_use_imm = 1;
+                control.rf_read_addr_a = rs1;
+                control.rf_write = 1;
+            end
+            OP_SRAI: begin
+                control.alu_function = SRA;
+                control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_use_imm = 1;
+                control.rf_read_addr_a = rs1;
+                control.rf_write = 1;
+            end
+
 
             // Register-register
 

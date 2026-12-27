@@ -9,6 +9,8 @@ module cpu_tb();
     logic[31:0] mem_address_2;
     logic mem_write;
 
+    logic[31:0] mem[0:128*32 - 1];
+
     cpu cpu (
         .clk(clk),
         .mem_read_result_1(mem_read_result_1),
@@ -33,7 +35,7 @@ module cpu_tb();
         reset = 0;
 
         // andi x1, x1, 0 
-        mem_read_result_1 = 32'b 000000000000_00001_111_00001_0010011;
+        mem_read_result_1 = 32'b000000000000_00001_111_00001_0010011;
         tick();
         assert(cpu.rf.registers[1] == 0);
 
@@ -71,7 +73,6 @@ module cpu_tb();
         assert(cpu.control.rf_read_addr_a == 1);
         assert(cpu.control.alu_use_imm == 1);
         assert(cpu.control.alu_input_imm == 25);
-        $display(cpu.alu_out);
         assert(cpu.alu_out == 33);
 
         // nop
@@ -79,8 +80,23 @@ module cpu_tb();
         mem_read_result_1 = 32'b000000000000_00000_000_00000_0010011;
         tick();
 
-        // r10 should be 12345
+        // x10 should be 12345
         assert(cpu.rf.registers[10] == 12345);
+
+        // File based tests
+
+        reset = 1;
+        tick();
+        reset = 0;
+
+        $readmemh("build/test_programs/imm_arithmetic.hex", mem);
+        repeat (100) begin
+            mem_read_result_1 = mem[mem_address_1[13:2]];
+            tick();
+        end
+        assert(cpu.rf.registers[1] == 32'h123);
+        $display(cpu.rf.registers[2]);
+        assert(cpu.rf.registers[2] == 32'd13984);
 
     end
 
