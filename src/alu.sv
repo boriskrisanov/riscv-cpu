@@ -19,19 +19,9 @@ module alu (
 	
 	output logic[31:0] out
 );
-	// logic[31:0] adder_out;
-	
-	// full_adder adder(
-	//  .a(a),
-	//  .b(b),
-	//  .out(adder_out)
-	// );
 
 	always_comb begin
 		case (func)
-			// ADD: begin 
-			// 	out = adder_out;
-			// end
 			ADD: out = a + b;
 			AND: out = a & b;
 			SUB: out = a - b;
