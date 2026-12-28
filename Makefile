@@ -13,6 +13,7 @@ TOP ?= cpu
 
 # Order matters: files that define shared parameters and types go first
 SRCS := src/fetch.sv \
+		src/load_store.sv \
 		src/alu.sv \
 		src/register_file.sv \
 		src/cpu.sv \

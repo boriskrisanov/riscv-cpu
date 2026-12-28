@@ -376,7 +376,7 @@ module decoder(
                 control.rf_read_addr_b = rs2;
                 control.mem_write = 1;
             end
-            OP_LW: begin
+            OP_LB, OP_LH, OP_LW: begin
                 // address = rs1 + offset
                 control.alu_function = ADD;
                 control.alu_input_imm = i_immediate_sign_extended;
@@ -386,6 +386,7 @@ module decoder(
                 control.rf_write = 1; // TODO: Can be replaced with zero register
                 control.rf_write_addr = rd;
             end
+            
             default: begin
                 
              end
