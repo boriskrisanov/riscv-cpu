@@ -8,6 +8,7 @@ module cpu_tb();
     logic[31:0] mem_address_1;
     logic[31:0] mem_address_2;
     logic mem_write;
+    logic[3:0] mem_write_byte_enable;
 
     logic[31:0] mem[0:128*32 - 1];
 
@@ -18,6 +19,7 @@ module cpu_tb();
         .reset(reset),
 
         .mem_write_data(mem_write_data),
+        .mem_write_byte_enable(mem_write_byte_enable),
         .mem_address_1(mem_address_1),
         .mem_address_2(mem_address_2),
         .mem_write(mem_write)

@@ -8,12 +8,14 @@ typedef struct packed {
     logic[4:0] rf_read_addr_b;
     logic rf_read;
     logic rf_write;
-    logic mem_write;
-    logic mem_read;
     logic is_jump;
     logic is_branch;
     logic is_register_jump;
     logic[31:0] jump_offset;
+    logic is_load_store;
+    logic[1:0] load_store_size;
+    logic load_store_is_signed;
+    logic load_store_read_not_write;
 } control_signals_t;
 
 module cpu(
@@ -23,6 +25,7 @@ module cpu(
     input logic reset,
 
     output logic[31:0] mem_write_data,
+    output logic[3:0] mem_write_byte_enable,
     output logic[31:0] mem_address_1,
     output logic[31:0] mem_address_2,
     output logic mem_write
@@ -36,6 +39,22 @@ module cpu(
     logic[31:0] rf_out_a;
     logic[31:0] rf_out_b;
     logic[31:0] alu_out;
+    logic[31:0] load_store_out;
+
+    load_store load_store(
+        .mem_data_in(mem_read_result_2),
+        .addr(alu_out),
+        .size(control.load_store_size),
+        .is_signed(control.load_store_is_signed),
+        .read_not_write(control.load_store_read_not_write), // 1 = read, 0 = write
+        .enable(control.is_load_store),
+        .write_value(rf_out_b),
+
+        .mem_addr_out(mem_address_2),
+        .mem_data_out(mem_write_data),
+        .mem_byte_write_enable(mem_write_byte_enable),
+        .result(load_store_out)
+    );
 
     fetch fetch(
         .clk(clk),
@@ -63,7 +82,7 @@ module cpu(
         .read_addr_a(control.rf_read_addr_a),
         .read_addr_b(control.rf_read_addr_b),
         .write_addr(control.rf_write_addr),
-        .write_value(control.mem_read ? mem_read_result_2 : alu_out),
+        .write_value(control.is_load_store ? load_store_out : alu_out),
         .read_enable(control.rf_read),
         .write_enable(control.rf_write),
 
@@ -80,8 +99,8 @@ module cpu(
     );
 
     // Only writes if control line is set
-    assign mem_address_2 = alu_out;
-    assign mem_write_data = rf_out_b;
-    assign mem_write = control.mem_write && !reset;
+    // assign mem_address_2 = alu_out;
+    // assign mem_write_data = rf_out_b;
+    assign mem_write = control.is_load_store && !reset;
 
 endmodule

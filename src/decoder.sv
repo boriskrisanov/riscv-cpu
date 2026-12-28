@@ -170,18 +170,23 @@ module decoder(
         control.alu_function = ADD;
         control.alu_input_imm = 0;
         control.alu_use_imm = 0;
+        control.alu_use_pc_as_a = 0;
+
         // Both zero
         control.rf_read_addr_a = 0;
         control.rf_read_addr_b = 0;
         control.rf_read = 1;
         control.rf_write = 0;
-        control.mem_read = 0;
-        control.mem_write = 0;
-        control.alu_use_pc_as_a = 0;
+        
         control.is_jump = 0;
         control.is_branch = 0;
         control.jump_offset = 0;
         control.is_register_jump = 0;
+
+        control.load_store_size = 0;
+        control.load_store_is_signed = 0;
+        control.load_store_read_not_write = 0;
+        control.is_load_store = 0;
 
         control.rf_write_addr = rd; // Write is disabled by default anyway, but rd will already be set
 
@@ -374,7 +379,10 @@ module decoder(
                 control.alu_use_imm = 1;
                 control.rf_read_addr_a = rs1;
                 control.rf_read_addr_b = rs2;
-                control.mem_write = 1;
+                control.is_load_store = 1;
+                control.load_store_read_not_write = 0;
+                control.load_store_is_signed = 0;
+                control.load_store_size = 2;
             end
             OP_LB, OP_LH, OP_LW: begin
                 // address = rs1 + offset
@@ -382,9 +390,13 @@ module decoder(
                 control.alu_input_imm = i_immediate_sign_extended;
                 control.alu_use_imm = 1;
                 control.rf_read_addr_a = rs1;
-                control.mem_read = 1;
-                control.rf_write = 1; // TODO: Can be replaced with zero register
-                control.rf_write_addr = rd;
+
+                control.is_load_store = 1;
+                control.load_store_read_not_write = 1;
+                control.load_store_is_signed = 0; // TODO
+                control.load_store_size = 2; // TODO
+
+                control.rf_write = 1;
             end
             
             default: begin

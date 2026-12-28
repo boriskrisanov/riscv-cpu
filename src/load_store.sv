@@ -9,25 +9,29 @@ module load_store(
 
     output logic[31:0] mem_addr_out,
     output logic[31:0] mem_data_out,
+    output logic[3:0] mem_byte_write_enable,
     output logic[31:0] result
 );
     assign mem_addr_out = addr;
 
     always_comb begin
         result = 0;
+        mem_data_out = 0;
+        mem_byte_write_enable = 0;
 
         if (enable && read_not_write) begin
-            logic[31:0] unsigned_result;
             logic msb;
 
             case (size)
                 0: begin
-                    unsigned_result = mem_data_in & 32'hFF; 
+                    logic[7:0] unsigned_result;
+                    unsigned_result = mem_data_in[7:0];
                     msb = unsigned_result[7];
                     result = {is_signed ? {24{msb}} : 24'b0, unsigned_result};
                 end
                 1: begin
-                    unsigned_result = mem_data_in & 32'hFFFF;
+                    logic[15:0] unsigned_result;
+                    unsigned_result = mem_data_in[15:0];
                     msb = unsigned_result[15];
                     result = {is_signed ? {16{msb}} : 16'b0, unsigned_result};
                 end
@@ -37,7 +41,12 @@ module load_store(
             endcase
         end
         else if (enable && !read_not_write) begin
-            
+            case (size)
+                0: mem_byte_write_enable = 4'b0001; 
+                1: mem_byte_write_enable = 4'b0011; 
+                2: mem_byte_write_enable = 4'b1111; 
+            endcase
+            mem_data_out = write_value;
         end
     end
 endmodule

@@ -4,7 +4,7 @@ module register_file(
     input logic[4:0] write_addr,
     input logic[31:0] write_value,
     input logic read_enable,
-    input logic write_enable,
+    input logic write_enable, // TODO: Replace with writing to zero register
 
     input logic clk,
 
