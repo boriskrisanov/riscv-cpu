@@ -16,8 +16,8 @@ typedef enum {
 	COMPARE_NE,
 	COMPARE_LT,
 	COMPARE_LTU,
-	COMPARE_GT,
-	COMPARE_GTE
+	COMPARE_GE,
+	COMPARE_GEU
 } ALU_FUNCTION;
 
 module alu (
@@ -43,8 +43,8 @@ module alu (
 			COMPARE_NE: out = a != b ? 32'b1 : 32'b0;
 			COMPARE_LT: out = $signed(a) < $signed(b) ? 32'b1 : 32'b0;
 			COMPARE_LTU: out = a < b ? 32'b1 : 32'b0;
-			COMPARE_GT: out = $signed(a) > $signed(b) ? 32'b1 : 32'b0;
-			COMPARE_GTE: out = a > b ? 32'b1 : 32'b0;
+			COMPARE_GE: out = $signed(a) >= $signed(b) ? 32'b1 : 32'b0;
+			COMPARE_GEU: out = a >= b ? 32'b1 : 32'b0;
 			default: out = a;
 		endcase
 	end

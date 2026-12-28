@@ -229,6 +229,10 @@ module decoder(
                 case (final_opcode)
                     OP_BEQ: control.alu_function = COMPARE_EQ;
                     OP_BNE: control.alu_function = COMPARE_NE;
+                    OP_BLT: control.alu_function = COMPARE_LT;
+                    OP_BLTU: control.alu_function = COMPARE_LTU;
+                    OP_BGE: control.alu_function = COMPARE_GE;
+                    OP_BGEU: control.alu_function = COMPARE_GEU;
                 endcase 
             end
 
