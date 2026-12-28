@@ -219,12 +219,17 @@ module decoder(
             // Conditional branches
             // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-5-2-conditional-branches
 
-            OP_BEQ: begin
-                control.alu_function = COMPARE_EQ;
+            // TODO Clean up code
+            OP_BEQ, OP_BNE: begin 
                 control.rf_read_addr_a = rs1;
                 control.rf_read_addr_b = rs2;
                 control.is_branch = 1;
                 control.jump_offset = b_offset_sign_extended;
+
+                case (final_opcode)
+                    OP_BEQ: control.alu_function = COMPARE_EQ;
+                    OP_BNE: control.alu_function = COMPARE_NE;
+                endcase 
             end
 
             // Register-immediate
