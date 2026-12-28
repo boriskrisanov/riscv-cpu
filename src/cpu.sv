@@ -11,6 +11,7 @@ typedef struct packed {
     logic mem_write;
     logic mem_read;
     logic is_jump;
+    logic is_branch;
     logic is_register_jump;
     logic[31:0] jump_offset;
 } control_signals_t;
@@ -42,6 +43,7 @@ module cpu(
         .mem_data(mem_read_result_1),
 
         .is_jump(control.is_jump),
+        .branch_taken(control.is_branch && alu_out == 1), // Decoder will set ALU to the correct compare function
         .is_register_jump(control.is_register_jump),
         .jump_offset(control.jump_offset),
         .rs1(rf_out_a),

@@ -114,6 +114,16 @@ module cpu_tb();
 
         cpu_reset();
 
+        $readmemh("build/test_programs/branch.hex", mem);
+        repeat (1000) begin
+            mem_read_result_1 = mem[mem_address_1[13:2]];
+            tick();
+        end
+
+        assert(cpu.rf.registers[1] == 5);
+        assert(cpu.rf.registers[2] == 24);
+
+        cpu_reset();
     end
 
 endmodule

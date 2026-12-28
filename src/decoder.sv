@@ -63,10 +63,12 @@ module decoder(
     logic[31:25] s_offset_high;
     logic[11:7] s_offset_low;
     logic[20:1] j_immediate;
+    logic[12:1] b_offset;
 
     logic[31:0] i_immediate_sign_extended;
     logic[31:0] s_offset_sign_extended;
     logic[31:0] j_immediate_sign_extended;
+    logic[31:0] b_offset_sign_extended;
 
 
     assign instr_opcode = instruction[6:0];
@@ -84,6 +86,9 @@ module decoder(
 
     assign j_immediate = {instruction[31], instruction[19:12], instruction[20], instruction[30:21]};
     assign j_immediate_sign_extended = j_immediate[20] == 0 ? {12'b0, j_immediate} : {12'b1, j_immediate};
+
+    assign b_offset = {instruction[31], instruction[7], instruction[30:25], instruction[11:8]};
+    assign b_offset_sign_extended = b_offset[12] == 0 ? {20'b0, b_offset} : {20'b1, b_offset};
 
     OPCODE final_opcode;
 
@@ -174,6 +179,7 @@ module decoder(
         control.mem_write = 0;
         control.alu_use_pc_as_a = 0;
         control.is_jump = 0;
+        control.is_branch = 0;
         control.jump_offset = 0;
         control.is_register_jump = 0;
 
@@ -208,6 +214,17 @@ module decoder(
                 control.is_jump = 1;
                 control.is_register_jump = 1;
                 control.jump_offset = i_immediate_sign_extended;
+            end
+
+            // Conditional branches
+            // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-5-2-conditional-branches
+
+            OP_BEQ: begin
+                control.alu_function = COMPARE_EQ;
+                control.rf_read_addr_a = rs1;
+                control.rf_read_addr_b = rs2;
+                control.is_branch = 1;
+                control.jump_offset = b_offset_sign_extended;
             end
 
             // Register-immediate

@@ -9,7 +9,15 @@ typedef enum {
 	XOR,
 	SLL, // shift left
 	SRL, // shift right
-	SRA // shift right arithmetic
+	SRA, // shift right arithmetic,
+
+	// Output 1 if relation holds, else 0
+	COMPARE_EQ,
+	COMPARE_NE,
+	COMPARE_LT,
+	COMPARE_LTU,
+	COMPARE_GT,
+	COMPARE_GTE
 } ALU_FUNCTION;
 
 module alu (
@@ -24,13 +32,19 @@ module alu (
 		case (func)
 			ADD: out = a + b;
 			AND: out = a & b;
-			SUB: out = a - b;
-			SLT: out = (a < b) ? 1 : 0;
+			SUB: out = a - b; // TODO Should be signed
+			SLT: out = (a < b) ? 1 : 0; // TODO Should be signed
 			OR: out = a | b;
 			XOR: out = a ^ b;
 			SLL: out = a << (b & 32'h0000001F);
 			SRL: out = a >> (b & 32'h0000001F);
 			SRA: out = a >>> (b & 32'h0000001F); // TODO: Check sign bit
+			COMPARE_EQ: out = a == b ? 32'b1 : 32'b0;
+			COMPARE_NE: out = a != b ? 32'b1 : 32'b0;
+			COMPARE_LT: out = $signed(a) < $signed(b) ? 32'b1 : 32'b0;
+			COMPARE_LTU: out = a < b ? 32'b1 : 32'b0;
+			COMPARE_GT: out = $signed(a) > $signed(b) ? 32'b1 : 32'b0;
+			COMPARE_GTE: out = a > b ? 32'b1 : 32'b0;
 			default: out = a;
 		endcase
 	end
