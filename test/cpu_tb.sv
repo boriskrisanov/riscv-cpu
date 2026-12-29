@@ -135,6 +135,8 @@ module cpu_tb();
 
         run_program("build/test_programs/load_store.hex");
         assert(cpu.rf.registers[1] == 1234);
+        assert(cpu.rf.registers[2] == 532);
+        assert(cpu.rf.registers[3] == 25);
     end
 
 endmodule

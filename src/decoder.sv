@@ -384,7 +384,7 @@ module decoder(
                 control.load_store_is_signed = 0;
                 control.load_store_size = 2;
             end
-            OP_LB, OP_LH, OP_LW: begin
+            OP_LB, OP_LH, OP_LW, OP_LBU, OP_LHU: begin
                 // address = rs1 + offset
                 control.alu_function = ADD;
                 control.alu_input_imm = i_immediate_sign_extended;
@@ -393,8 +393,12 @@ module decoder(
 
                 control.is_load_store = 1;
                 control.load_store_read_not_write = 1;
-                control.load_store_is_signed = 1; // TODO
-                control.load_store_size = 2; // TODO
+                control.load_store_is_signed = !(final_opcode == OP_LBU || final_opcode == OP_LHU);
+                case (final_opcode)
+                    OP_LW: control.load_store_size = 2; 
+                    OP_LH, OP_LHU: control.load_store_size = 1; 
+                    OP_LB, OP_LBU: control.load_store_size = 0; 
+                endcase
 
                 control.rf_write = 1;
             end
