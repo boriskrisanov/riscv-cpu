@@ -372,7 +372,7 @@ module decoder(
 
             // Load/store
 
-            OP_SW: begin
+            OP_SW, OP_SH, OP_SB: begin
                 // address = rs1 + offset
                 control.alu_function = ADD;
                 control.alu_input_imm = s_offset_sign_extended;
@@ -381,8 +381,12 @@ module decoder(
                 control.rf_read_addr_b = rs2;
                 control.is_load_store = 1;
                 control.load_store_read_not_write = 0;
-                control.load_store_is_signed = 0;
-                control.load_store_size = 2;
+                control.load_store_is_signed = 1;
+                case (final_opcode)
+                    OP_SW: control.load_store_size = 2; 
+                    OP_SH: control.load_store_size = 1; 
+                    OP_SB: control.load_store_size = 0; 
+                endcase
             end
             OP_LB, OP_LH, OP_LW, OP_LBU, OP_LHU: begin
                 // address = rs1 + offset

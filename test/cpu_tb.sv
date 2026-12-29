@@ -137,6 +137,7 @@ module cpu_tb();
         assert(cpu.rf.registers[1] == 1234);
         assert(cpu.rf.registers[2] == 532);
         assert(cpu.rf.registers[3] == 25);
+        assert(mem[(128+12)/4] == 1623);
     end
 
 endmodule
