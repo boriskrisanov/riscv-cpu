@@ -393,7 +393,7 @@ module decoder(
 
                 control.is_load_store = 1;
                 control.load_store_read_not_write = 1;
-                control.load_store_is_signed = 0; // TODO
+                control.load_store_is_signed = 1; // TODO
                 control.load_store_size = 2; // TODO
 
                 control.rf_write = 1;

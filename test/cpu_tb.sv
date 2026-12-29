@@ -36,6 +36,34 @@ module cpu_tb();
         reset = 0;
     endtask
 
+    task automatic run_program(
+        input string path
+    );
+        cpu_reset();
+
+        $readmemh(path, mem);
+
+        repeat (100) begin // TODO Stop on ebreak
+            // Instruction read
+            mem_read_result_1 = mem[mem_address_1[13:2]];
+            #1; // Time to decode and run instruction, compute load/store address and write value, etc
+
+            // Data (load/store) read
+            mem_read_result_2 = mem[mem_address_2[13:2]];
+
+            // Data (load/store) write
+            if (mem_write) begin
+                if (mem_write_byte_enable[0]) mem[mem_address_2[13:2]][7:0] = mem_write_data[7:0];
+                if (mem_write_byte_enable[1]) mem[mem_address_2[13:2]][15:8] = mem_write_data[15:8];
+                if (mem_write_byte_enable[2]) mem[mem_address_2[13:2]][23:16] = mem_write_data[23:16];
+                if (mem_write_byte_enable[3]) mem[mem_address_2[13:2]][31:24] = mem_write_data[31:24];
+            end
+
+            tick();
+        end
+
+    endtask
+
     initial begin
         cpu_reset();
         cpu.rf.registers[1] = 12345;
@@ -91,41 +119,22 @@ module cpu_tb();
 
         // File based tests
 
-        cpu_reset();
-
-        $readmemh("build/test_programs/imm_arithmetic.hex", mem);
-        repeat (1000) begin // TODO: stop on ebreak
-            mem_read_result_1 = mem[mem_address_1[13:2]];
-            tick();
-        end
+        run_program("build/test_programs/imm_arithmetic.hex");
         assert(cpu.rf.registers[1] == 32'h123);
         assert(cpu.rf.registers[2] == 32'd13984);
         assert(cpu.rf.registers[3] == 32'd54);
 
-        cpu_reset();
-
-        $readmemh("build/test_programs/jump.hex", mem);
-        repeat (100) begin
-            mem_read_result_1 = mem[mem_address_1[13:2]];
-            tick();
-        end
-
+        run_program("build/test_programs/jump.hex");
         assert(cpu.rf.registers[1] == 5);
         assert(cpu.rf.registers[2] == 123);
         assert(cpu.rf.registers[5] == 20);
 
-        cpu_reset();
-
-        $readmemh("build/test_programs/branch.hex", mem);
-        repeat (1000) begin
-            mem_read_result_1 = mem[mem_address_1[13:2]];
-            tick();
-        end
-
+        run_program("build/test_programs/branch.hex");
         assert(cpu.rf.registers[1] == 5);
         assert(cpu.rf.registers[2] == 24);
 
-        cpu_reset();
+        run_program("build/test_programs/load_store.hex");
+        assert(cpu.rf.registers[1] == 1234);
     end
 
 endmodule
