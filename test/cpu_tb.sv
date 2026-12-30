@@ -39,17 +39,26 @@ module cpu_tb();
     task automatic run_program(
         input string path
     );
-        cpu_reset();
+        longint unsigned cycle_count = 0;
+        longint unsigned MAX_CYCLES = 100000;
 
+        $display("%s: Start program", path);
+
+        cpu_reset();
         $readmemh(path, mem);
 
-        repeat (100) begin // TODO Stop on ebreak
+        while (cycle_count < MAX_CYCLES) begin // TODO Stop on ebreak
             // Instruction read
             mem_read_result_1 = mem[mem_address_1[13:2]];
             #1; // Time to decode and run instruction, compute load/store address and write value, etc
 
             // Data (load/store) read
             mem_read_result_2 = mem[mem_address_2[13:2]];
+
+            if (mem_address_2 == 32'd1024) begin
+                $display("%s: Stopped by program after %0d cycles", path, cycle_count);
+                break;
+            end
 
             // Data (load/store) write
             if (mem_write) begin
@@ -60,7 +69,10 @@ module cpu_tb();
             end
 
             tick();
+            cycle_count++;
         end
+
+        assert(cycle_count < MAX_CYCLES) else $error("%s: Exceeded max cycles", path);
 
     endtask
 
@@ -138,6 +150,8 @@ module cpu_tb();
         assert(cpu.rf.registers[2] == 532);
         assert(cpu.rf.registers[3] == 25);
         assert(mem[(128+12)/4] == 1623);
+
+        $display("All tests passed");
     end
 
 endmodule

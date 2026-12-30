@@ -10,3 +10,8 @@ addi x3, x0, 0
 srli x3, x2, 8 # Should be 13984 >> 8 = 54
 
 # Bitwise
+# TODO
+
+sw x1, 1024(x0)
+end:
+j end

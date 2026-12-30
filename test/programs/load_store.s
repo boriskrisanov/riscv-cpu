@@ -8,7 +8,9 @@ lb x3, OFFSET+8(x0)
 
 sw x4, OFFSET+12(x0)
 
-j done # TODO replace with ebreak
+sw x1, 1024(x0)
+end:
+j end
 
 .org OFFSET
 /* offset+0 */ .word 1234
@@ -19,4 +21,4 @@ j done # TODO replace with ebreak
 
 .skip 4
 
-done:
+

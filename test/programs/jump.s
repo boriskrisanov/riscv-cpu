@@ -11,3 +11,7 @@ skip:
 /*byte 20*/ addi x2, x0, 456 # <<-- return address here
 skip2:
 # x2 should be 123, x5 should be 5 * 4 (bytes) = 20 (bytes)
+
+sw x1, 1024(x0)
+end:
+j end

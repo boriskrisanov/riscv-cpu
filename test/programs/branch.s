@@ -41,7 +41,7 @@
     addi x9, x0, 789
     bne x8, x9, fail_bne # Should not be taken
 
-    jal x0, pass
+    jal x0, pass_bne
 
     fail_bne:
     addi x2, x0, 50
@@ -50,3 +50,7 @@
     # x2 should still be 24
 
 # TODO: More tests
+
+sw x1, 1024(x0)
+end:
+j end
