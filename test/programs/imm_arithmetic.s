@@ -9,8 +9,8 @@ addi x3, x0, 0
 # Different source and dest
 srli x3, x2, 8 # Should be 13984 >> 8 = 54
 
-# Bitwise
-# TODO
+# lui
+lui x4, 0b00100100011101110100
 
 sw x1, 1024(x0)
 end:

@@ -60,6 +60,7 @@ module decoder(
     logic[19:15] rs1;
     logic[24:20] rs2;
     logic[31:20] i_immediate;
+    logic[31:12] u_immediate;
     logic[31:25] s_offset_high;
     logic[11:7] s_offset_low;
     logic[20:1] j_immediate;
@@ -78,6 +79,7 @@ module decoder(
     assign rs1 = instruction[19:15];
     assign rs2 = instruction[24:20];
     assign i_immediate = instruction[31:20];
+    assign u_immediate = instruction[31:12];
     assign s_offset_high = instruction[31:25];
     assign s_offset_low = instruction[11:7];
 
@@ -242,10 +244,11 @@ module decoder(
             end
 
             // Register-immediate
+            // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-4-1-integer-register-immediate-instructions
 
-            OP_ADDI, OP_SLTI, OP_XORI, OP_ORI, OP_ANDI, OP_SLLI, OP_SRLI, OP_SRAI: begin
+            OP_LUI, OP_ADDI, OP_SLTI, OP_XORI, OP_ORI, OP_ANDI, OP_SLLI, OP_SRLI, OP_SRAI: begin
                 control.alu_use_imm = 1;
-                control.alu_input_imm = i_immediate_sign_extended;
+                control.alu_input_imm = final_opcode == OP_LUI ? (u_immediate << 12) : i_immediate_sign_extended;
                 control.rf_read_addr_a = rs1;
                 control.rf_write = 1;
                 
@@ -260,8 +263,8 @@ module decoder(
                     OP_SRAI: control.alu_function = SRA;
                 endcase
             end
-
             // Register-register
+            // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-4-2-integer-register-register-instructions
 
             OP_ADD, OP_SUB, OP_SLL, OP_SLT, OP_SLTU, OP_XOR, OP_SRL, OP_SRA, OP_OR, OP_AND: begin 
                 control.alu_use_imm = 0;
@@ -284,6 +287,7 @@ module decoder(
             end
             
             // Load/store
+            // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-4-2-integer-register-register-instructions
 
             OP_SW, OP_SH, OP_SB: begin
                 // address = rs1 + offset
