@@ -83,14 +83,14 @@ module decoder(
     assign s_offset_high = instruction[31:25];
     assign s_offset_low = instruction[11:7];
 
-    assign i_immediate_sign_extended = i_immediate[31] == 0 ? {20'b0, i_immediate} : {20'b1, i_immediate};
-    assign s_offset_sign_extended = s_offset_high[31] == 0 ? {20'b0, s_offset_high, s_offset_low} : {20'b1, s_offset_high, s_offset_low};
+    assign i_immediate_sign_extended = i_immediate[31] == 0 ? {{20{1'b0}}, i_immediate} : {{20{1'b1}}, i_immediate};
+    assign s_offset_sign_extended = s_offset_high[31] == 0 ? {{20{1'b0}}, s_offset_high, s_offset_low} : {{20{1'b1}}, s_offset_high, s_offset_low};
 
     assign j_immediate = {instruction[31], instruction[19:12], instruction[20], instruction[30:21]};
-    assign j_immediate_sign_extended = j_immediate[20] == 0 ? {12'b0, j_immediate} : {12'b1, j_immediate};
+    assign j_immediate_sign_extended = j_immediate[20] == 0 ? {{12{1'b0}}, j_immediate} : {{12{1'b1}}, j_immediate};
 
     assign b_offset = {instruction[31], instruction[7], instruction[30:25], instruction[11:8]};
-    assign b_offset_sign_extended = b_offset[12] == 0 ? {20'b0, b_offset} : {20'b1, b_offset};
+    assign b_offset_sign_extended = b_offset[12] == 0 ? {{20{1'b0}}, b_offset} : {{20{1'b1}}, b_offset};
 
     OPCODE final_opcode;
 
@@ -106,7 +106,8 @@ module decoder(
                     3'b000: final_opcode = OP_BEQ;
                     3'b001: final_opcode = OP_BNE;
                     3'b100: final_opcode = OP_BLT;
-                    3'b110: final_opcode = OP_BGE;
+                    3'b101: final_opcode = OP_BGE;
+                    3'b110: final_opcode = OP_BLTU;
                     3'b111: final_opcode = OP_BGEU;
                     default: ;
                 endcase
@@ -162,6 +163,10 @@ module decoder(
                     3'b111: final_opcode = OP_AND;
                 endcase
             end
+            7'b1110011: begin
+                // TODO rest
+                final_opcode = OP_EBREAK;
+            end
             default: ;
             // TODO rest
         endcase
@@ -216,6 +221,7 @@ module decoder(
                 control.rf_write = 1;
 
                 // Fetch unit needs rs1 to compute jump address
+                // pc' = rs1 + offset
                 control.rf_read_addr_a = rs1;
 
                 control.is_jump = 1;
@@ -226,8 +232,7 @@ module decoder(
             // Conditional branches
             // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-5-2-conditional-branches
 
-            // TODO Clean up code
-            OP_BEQ, OP_BNE: begin 
+            OP_BEQ, OP_BNE, OP_BLT, OP_BLTU, OP_BGE, OP_BGEU: begin 
                 control.rf_read_addr_a = rs1;
                 control.rf_read_addr_b = rs2;
                 control.is_branch = 1;
@@ -246,15 +251,19 @@ module decoder(
             // Register-immediate
             // https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-4-1-integer-register-immediate-instructions
 
-            OP_LUI, OP_ADDI, OP_SLTI, OP_XORI, OP_ORI, OP_ANDI, OP_SLLI, OP_SRLI, OP_SRAI: begin
+            OP_LUI, OP_AUIPC, OP_ADDI, OP_SLTI, OP_SLTIU, OP_XORI, OP_ORI, OP_ANDI, OP_SLLI, OP_SRLI, OP_SRAI: begin
                 control.alu_use_imm = 1;
-                control.alu_input_imm = final_opcode == OP_LUI ? (u_immediate << 12) : i_immediate_sign_extended;
-                control.rf_read_addr_a = rs1;
+                control.alu_input_imm = (final_opcode == OP_LUI || final_opcode == OP_AUIPC) ? (u_immediate << 12) : i_immediate_sign_extended;
+                control.rf_read_addr_a = (final_opcode == OP_LUI ? 0 : rs1);
+                control.alu_use_pc_as_a = (final_opcode == OP_AUIPC); // Add u-immediate to pc and store in rd
                 control.rf_write = 1;
+
+                // TODO Separate LUI and AUIPC
                 
                 case (final_opcode)
                     OP_ADDI: control.alu_function = ADD;
                     OP_SLTI: control.alu_function = SLT;
+                    OP_SLTIU: control.alu_function = SLTU;
                     OP_XORI: control.alu_function = XOR;
                     OP_ORI: control.alu_function = OR;
                     OP_ANDI: control.alu_function = AND;

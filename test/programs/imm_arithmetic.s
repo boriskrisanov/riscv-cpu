@@ -12,6 +12,10 @@ srli x3, x2, 8 # Should be 13984 >> 8 = 54
 # lui
 lui x4, 0b00100100011101110100
 
-sw x1, 1024(x0)
+# Subtraction
+addi x5, x0, 53
+addi x5, x5, -42 # 11
+
+ebreak
 end:
 j end

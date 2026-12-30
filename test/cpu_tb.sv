@@ -34,31 +34,45 @@ module cpu_tb();
         reset = 1;
         tick();
         reset = 0;
+
+        // TODO: Write random values to registers
     endtask
 
     task automatic run_program(
         input string path
     );
         longint unsigned cycle_count = 0;
-        longint unsigned MAX_CYCLES = 100000;
+        longint unsigned MAX_CYCLES = 1_000_000_000;
 
         $display("%s: Start program", path);
 
         cpu_reset();
         $readmemh(path, mem);
 
-        while (cycle_count < MAX_CYCLES) begin // TODO Stop on ebreak
+        while (cycle_count < MAX_CYCLES) begin
             // Instruction read
             mem_read_result_1 = mem[mem_address_1[13:2]];
             #1; // Time to decode and run instruction, compute load/store address and write value, etc
 
-            // Data (load/store) read
-            mem_read_result_2 = mem[mem_address_2[13:2]];
-
-            if (mem_address_2 == 32'd1024) begin
+            if (cpu.decoder.final_opcode == OP_EBREAK) begin
                 $display("%s: Stopped by program after %0d cycles", path, cycle_count);
                 break;
             end
+
+            // Data (load/store) read
+            mem_read_result_2 = mem[mem_address_2[13:2]];
+
+            // $display("=========");
+            // $display("r22 (rs1): %b (%0d)", cpu.rf.registers[22], cpu.rf.registers[22]); // blt x22, x20, ...
+            // $display("r20 (rs2): %b (%0d)", cpu.rf.registers[20], cpu.rf.registers[20]);
+            // $display("r21 (sum): %b (%0d)", cpu.rf.registers[21], cpu.rf.registers[21]);
+            // $display("pc      : %b (%0d)", cpu.fetch.pc, cpu.fetch.pc);
+            // $display("ALU op: %d", cpu.control.alu_function);
+            // $display("ALU out: %b", cpu.alu_out);
+            // $display("is jump: %b", cpu.control.is_jump);
+            // $display("is reg jump: %b", cpu.control.is_register_jump);
+            // $display("is branch: %b", cpu.control.is_branch);
+            // $display("branch taken: %b", cpu.fetch.branch_taken);
 
             // Data (load/store) write
             if (mem_write) begin
@@ -136,6 +150,7 @@ module cpu_tb();
         assert(cpu.rf.registers[2] == 32'd13984);
         assert(cpu.rf.registers[3] == 32'd54);
         assert(cpu.rf.registers[4] == 32'b00100100011101110100000000000000);
+        assert(cpu.rf.registers[5] == 11);
 
         run_program("build/test_programs/jump.hex");
         assert(cpu.rf.registers[1] == 5);
@@ -145,6 +160,10 @@ module cpu_tb();
         run_program("build/test_programs/branch.hex");
         assert(cpu.rf.registers[1] == 5);
         assert(cpu.rf.registers[2] == 24);
+
+        run_program("build/test_programs/loop.hex");
+        assert(cpu.rf.registers[22] == 8000);
+        assert(cpu.rf.registers[21] == 32004000)
 
         run_program("build/test_programs/load_store.hex");
         assert(cpu.rf.registers[1] == 1234);

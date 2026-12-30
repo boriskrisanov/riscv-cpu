@@ -8,7 +8,7 @@ lb x3, OFFSET+8(x0)
 
 sw x4, OFFSET+12(x0)
 
-sw x1, 1024(x0)
+ebreak
 end:
 j end
 
@@ -20,5 +20,3 @@ j end
 .balign 4
 
 .skip 4
-
-

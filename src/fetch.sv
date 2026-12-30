@@ -24,15 +24,15 @@ module fetch(
         // Set next address
         if (reset) pc <= 0;
         else if (is_jump) begin 
-            if (is_register_jump) pc <= pc + ((jump_offset + rs1) & 32'hFFFFFFFE);
+            if (is_register_jump) pc <= ($signed(jump_offset) + $signed(rs1)) & 32'hFFFFFFFE;
             // offset is multiple of 2 bytes
-            else pc <= pc + (jump_offset << 32'd1); // TODO: Can be done without shifting by reodering bits in decoder
+            else pc <= $signed(pc) + ($signed(jump_offset) << 32'd1); // TODO: Can be done without shifting by reodering bits in decoder
         end
         else if (branch_taken) begin
             // 0 means not taken or instruction wasn't a branch to begin with
 
             // TODO: Misleading control field name (branch vs jump)
-            pc <= pc + (jump_offset << 32'd1); // TODO: Can be done without shifting by reodering bits in decoder
+            pc <= $signed(pc) + ($signed(jump_offset) << 32'd1); // TODO: Can be done without shifting by reodering bits in decoder
         end
         else pc <= pc + 'd4;
     end

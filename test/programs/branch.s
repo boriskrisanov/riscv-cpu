@@ -49,8 +49,6 @@
     pass_bne:
     # x2 should still be 24
 
-# TODO: More tests
-
-sw x1, 1024(x0)
+ebreak
 end:
 j end

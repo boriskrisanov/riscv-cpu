@@ -60,7 +60,8 @@ stats:
 	@echo "##### Longest combinational path, in gates #####"
 	@grep "Longest topological path" $(STATS_DIR)/longest_path.txt
 
-sim: $(SIM) programs
+# Sssembly error stops everything before build and tests
+sim: programs $(SIM)
 	./$(SIM)
 
 $(SIM): $(SRCS) $(TB) Makefile
@@ -69,9 +70,15 @@ $(SIM): $(SRCS) $(TB) Makefile
 
 programs: $(PROGRAMS)
 
+# Don't keep the output of a failed step, or the next run would treat it as up to date
+.DELETE_ON_ERROR:
+
+# as accepts undefined labels and leaves them for a linker, so check for them here
 $(PROG_DIR)/%.o: test/programs/%.s
 	mkdir -p $(PROG_DIR)
 	$(RISCV)as -march=rv32i -mabi=ilp32 $< -o $@
+	@undefined=$$($(RISCV)nm -u -j $@); if [ -n "$$undefined" ]; then \
+		echo "$<: Error: undefined labels:" $$undefined >&2; exit 1; fi
 
 $(PROG_DIR)/%.bin: $(PROG_DIR)/%.o
 	$(RISCV)objcopy -O binary -j .text $< $@

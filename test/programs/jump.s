@@ -12,6 +12,6 @@ skip:
 skip2:
 # x2 should be 123, x5 should be 5 * 4 (bytes) = 20 (bytes)
 
-sw x1, 1024(x0)
+ebreak
 end:
 j end

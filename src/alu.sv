@@ -31,10 +31,11 @@ module alu (
 
 	always_comb begin
 		case (func)
-			ADD: out = a + b;
+			ADD: out = $signed(a) + $signed(b);
 			AND: out = a & b;
-			SUB: out = a - b; // TODO Should be signed
-			SLT: out = (a < b) ? 1 : 0; // TODO Should be signed
+			SUB: out = $signed(a) - $signed(b);
+			SLT: out = ($signed(a) < $signed(b)) ? 1 : 0;
+			SLTU: out = ($unsigned(a) < $unsigned(b)) ? 1 : 0;
 			OR: out = a | b;
 			XOR: out = a ^ b;
 			SLL: out = a << (b & 32'h0000001F);
@@ -46,7 +47,7 @@ module alu (
 			COMPARE_LTU: out = a < b ? 32'b1 : 32'b0;
 			COMPARE_GE: out = $signed(a) >= $signed(b) ? 32'b1 : 32'b0;
 			COMPARE_GEU: out = a >= b ? 32'b1 : 32'b0;
-			default: out = a; // TODO: SLTU
+			default: out = a;
 		endcase
 	end
 endmodule
