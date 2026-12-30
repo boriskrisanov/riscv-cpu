@@ -25,13 +25,21 @@ module load_store(
             case (size)
                 0: begin
                     logic[7:0] unsigned_result;
-                    unsigned_result = mem_data_in[7:0];
+                    case (addr[1:0]) // Byte within word
+                        0: unsigned_result = mem_data_in[7:0];
+                        1: unsigned_result = mem_data_in[15:8];
+                        2: unsigned_result = mem_data_in[23:16];
+                        3: unsigned_result = mem_data_in[31:24];
+                    endcase
                     msb = unsigned_result[7];
                     result = {is_signed ? {24{msb}} : 24'b0, unsigned_result};
                 end
                 1: begin
                     logic[15:0] unsigned_result;
-                    unsigned_result = mem_data_in[15:0];
+                    case (addr[1]) // Halfword within word (unaligned reads not supported for now)
+                        0: unsigned_result = mem_data_in[15:0];
+                        1: unsigned_result = mem_data_in[31:16];
+                    endcase
                     msb = unsigned_result[15];
                     result = {is_signed ? {16{msb}} : 16'b0, unsigned_result};
                 end
@@ -42,11 +50,20 @@ module load_store(
         end
         else if (enable && !read_not_write) begin
             case (size)
-                0: mem_byte_write_enable = 4'b0001; 
-                1: mem_byte_write_enable = 4'b0011; 
-                2: mem_byte_write_enable = 4'b1111; 
+                0: begin
+                    mem_byte_write_enable = 4'b0001 << addr[1:0]; 
+                    mem_data_out = write_value << (8 * addr[1:0]);
+                end
+                1: begin 
+                    mem_byte_write_enable = addr[1] == 0 ? 4'b0011 : 4'b1100;
+                    mem_data_out = write_value << (16 * addr[1]); 
+                end
+                2: begin
+                    mem_byte_write_enable = 4'b1111;
+                    mem_data_out = write_value;
+                end
             endcase
-            mem_data_out = write_value;
+            
         end
     end
 endmodule
