@@ -5,6 +5,7 @@
 #   make stats                 print cell counts and logic depth from Yosys (also takes TOP)
 #   make sim TOP=full_adder    build and run tb/full_adder_tb.sv (also runs make programs)
 #   make programs              assemble test/programs/*.s into build/test_programs/*.hex
+#   make riscv-tests           build and run the riscv-tests for rv32ui (test/riscv_tests_tb.sv)
 #   make diagrams              draw each module in src/ to build/diagrams/<module>.svg
 #   make clean                 remove generated files
 
@@ -32,6 +33,14 @@ RISCV    := riscv64-unknown-elf-
 PROG_DIR := build/test_programs
 PROGRAMS := $(patsubst test/programs/%.s,$(PROG_DIR)/%.hex,$(wildcard test/programs/*.s))
 
+# riscv-tests: rv32ui/<name>.S -> build/riscv_tests/<name>.{elf,bin,hex}
+# Skipped: fence_i (needs the Zifencei extension) and ma_data (misaligned accesses, which are optional)
+RVT_SRC   := test/external/riscv-tests/isa
+RVT_DIR   := build/riscv_tests
+RVT_NAMES := $(filter-out fence_i ma_data,$(basename $(notdir $(wildcard $(RVT_SRC)/rv32ui/*.S))))
+RVT_HEX   := $(RVT_NAMES:%=$(RVT_DIR)/%.hex)
+RVT_SIM   := build/riscv_tests_tb/Vriscv_tests_tb
+
 # Diagrams: one per module declared in SRCS
 DIAGRAM_DIR := build/diagrams
 MODULES     := $(shell sed -n 's/^ *module  *\([A-Za-z0-9_]*\).*/\1/p' $(SRCS))
@@ -39,7 +48,7 @@ DIAGRAMS    := $(MODULES:%=$(DIAGRAM_DIR)/%.svg)
 
 STATS_DIR := build/stats/$(TOP)
 
-.PHONY: lint check stats sim programs diagrams clean
+.PHONY: lint check stats sim programs riscv-tests diagrams clean
 
 lint:
 	verilator --lint-only $(LINT_FLAGS) --top-module $(TOP) $(SRCS)
@@ -60,7 +69,7 @@ stats:
 	@echo "##### Longest combinational path, in gates #####"
 	@grep "Longest topological path" $(STATS_DIR)/longest_path.txt
 
-# Sssembly error stops everything before build and tests
+# Assembly error stops everything before build and tests
 sim: programs $(SIM)
 	./$(SIM)
 
@@ -89,6 +98,35 @@ $(PROG_DIR)/%.hex: $(PROG_DIR)/%.bin
 
 # Keep the intermediate .o and .bin files
 .SECONDARY: $(PROGRAMS:.hex=.o) $(PROGRAMS:.hex=.bin)
+
+riscv-tests: $(RVT_HEX) $(RVT_SIM)
+	@if [ -z "$(RVT_NAMES)" ]; then echo "No tests found, try: git submodule update --init" >&2; exit 1; fi
+	@failed=0; \
+	for name in $(RVT_NAMES); do \
+		log=$(RVT_DIR)/$$name.log; \
+		if (./$(RVT_SIM) +program=$(RVT_DIR)/$$name.hex) > $$log 2>&1; then echo "pass $$name"; \
+		else failed=$$((failed + 1)); echo "FAIL $$name: $$(grep -m1 '%Error' $$log)"; fi; \
+	done; \
+	echo "$$failed of $(words $(RVT_NAMES)) failed"; \
+	[ $$failed -eq 0 ]
+
+$(RVT_SIM): $(SRCS) test/riscv_tests_tb.sv Makefile
+	mkdir -p $(dir $@)
+	verilator $(SIM_FLAGS) --Mdir $(dir $@) --top-module riscv_tests_tb $(SRCS) test/riscv_tests_tb.sv
+
+# These use C macros and labels in .data, so they go through gcc and get linked
+$(RVT_DIR)/%.elf: $(RVT_SRC)/rv32ui/%.S test/riscv/riscv_test.h test/riscv/link.ld
+	@mkdir -p $(RVT_DIR)
+	$(RISCV)gcc -march=rv32i -mabi=ilp32 -nostdlib -nostartfiles -Wl,--no-warn-rwx-segments \
+		-Itest/riscv -I$(RVT_SRC)/macros/scalar -T test/riscv/link.ld $< -o $@
+
+$(RVT_DIR)/%.bin: $(RVT_DIR)/%.elf
+	$(RISCV)objcopy -O binary $< $@
+
+$(RVT_DIR)/%.hex: $(RVT_DIR)/%.bin
+	od -An -v -t x4 -w4 $< | tr -d ' ' > $@
+
+.SECONDARY: $(RVT_HEX:.hex=.elf) $(RVT_HEX:.hex=.bin)
 
 # -k: if one module fails, still draw the rest
 diagrams:
