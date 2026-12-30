@@ -1,5 +1,3 @@
-// https://docs.riscv.org/reference/isa/v20260120/unpriv/rv32.html#1-1-4-integer-computational-instructions
-
 typedef enum {
 	ADD,
 	SUB,
@@ -40,7 +38,7 @@ module alu (
 			XOR: out = a ^ b;
 			SLL: out = a << (b & 32'h0000001F);
 			SRL: out = a >> (b & 32'h0000001F);
-			SRA: out = a >>> (b & 32'h0000001F); // TODO: Check sign bit
+			SRA: out = $signed(a) >>> (b & 32'h0000001F);
 			COMPARE_EQ: out = a == b ? 32'b1 : 32'b0;
 			COMPARE_NE: out = a != b ? 32'b1 : 32'b0;
 			COMPARE_LT: out = $signed(a) < $signed(b) ? 32'b1 : 32'b0;

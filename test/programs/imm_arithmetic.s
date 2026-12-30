@@ -16,6 +16,14 @@ lui x4, 0b00100100011101110100
 addi x5, x0, 53
 addi x5, x5, -42 # 11
 
+# More shifts
+
+addi x6, x0, -874
+slli x6, x6, 4 # Now stores -13984
+
+addi x7, x0, -874
+srai x7, x7, 1 # Now stores -437
+
 ebreak
 end:
 j end

@@ -151,6 +151,8 @@ module cpu_tb();
         assert(cpu.rf.registers[3] == 32'd54);
         assert(cpu.rf.registers[4] == 32'b00100100011101110100000000000000);
         assert(cpu.rf.registers[5] == 11);
+        assert(cpu.rf.registers[6] == -13984);
+        assert(cpu.rf.registers[7] == -437);
 
         run_program("build/test_programs/jump.hex");
         assert(cpu.rf.registers[1] == 5);
