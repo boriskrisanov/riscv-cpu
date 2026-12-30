@@ -4,6 +4,7 @@ typedef enum {
 	ADD,
 	SUB,
 	SLT, // Output 1 if a < b, else 0
+	SLTU, // Unsigned version
 	AND,
 	OR,
 	XOR,
@@ -45,7 +46,7 @@ module alu (
 			COMPARE_LTU: out = a < b ? 32'b1 : 32'b0;
 			COMPARE_GE: out = $signed(a) >= $signed(b) ? 32'b1 : 32'b0;
 			COMPARE_GEU: out = a >= b ? 32'b1 : 32'b0;
-			default: out = a;
+			default: out = a; // TODO: SLTU
 		endcase
 	end
 endmodule
