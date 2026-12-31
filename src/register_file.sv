@@ -12,14 +12,14 @@ module register_file(
     output logic[31:0] out_b
 );
 
-    logic [31:0] registers [0:31];
+    logic [31:0] registers [1:31];
 
     // x0 is zero register
     assign out_a = (read_enable && read_addr_a != 0) ? registers[read_addr_a] : 0;
     assign out_b = (read_enable && read_addr_b != 0) ? registers[read_addr_b] : 0;
 
     always_ff @(posedge clk) begin
-        if (write_enable) registers[write_addr] <= write_value;
+        if (write_enable && write_addr != 0) registers[write_addr] <= write_value;
     end
 
 endmodule
