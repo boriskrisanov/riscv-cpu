@@ -41,7 +41,8 @@ typedef enum {
     OP_FENCE_TSO,
     OP_PAUSE,
     OP_ECALL,
-    OP_EBREAK
+    OP_EBREAK,
+    OP_ILLEGAL
 } OPCODE;
 
 module decoder(
@@ -163,12 +164,15 @@ module decoder(
                     3'b111: final_opcode = OP_AND;
                 endcase
             end
-            7'b1110011: begin
-                // TODO rest
-                final_opcode = OP_EBREAK;
+            7'b0001111: begin
+                final_opcode = OP_FENCE;
+                // TODO: FENCE.TSO and PAUSE (nops for now anyway)
             end
-            default: ;
-            // TODO rest
+            7'b1110011: begin
+                if (i_immediate == 0) final_opcode = OP_ECALL;
+                else if (i_immediate == 1) final_opcode = OP_EBREAK;
+            end
+            default: final_opcode = OP_ILLEGAL;
         endcase
     end
 
@@ -332,8 +336,8 @@ module decoder(
             end
             
             default: begin
-                
-             end
+                // Illegal instruction (TODO: Exception, nop for now)
+            end
         endcase
     end
 

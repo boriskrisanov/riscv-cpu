@@ -37,7 +37,7 @@ PROGRAMS := $(patsubst test/programs/%.s,$(PROG_DIR)/%.hex,$(wildcard test/progr
 # Skipped: fence_i (needs the Zifencei extension) and ma_data (misaligned accesses, which are optional)
 RVT_SRC   := test/external/riscv-tests/isa
 RVT_DIR   := build/riscv_tests
-RVT_NAMES := $(filter-out fence fence_i ma_data,$(basename $(notdir $(wildcard $(RVT_SRC)/rv32ui/*.S))))
+RVT_NAMES := $(filter-out fence_i ma_data,$(basename $(notdir $(wildcard $(RVT_SRC)/rv32ui/*.S))))
 RVT_HEX   := $(RVT_NAMES:%=$(RVT_DIR)/%.hex)
 RVT_SIM   := build/riscv_tests_tb/Vriscv_tests_tb
 
@@ -139,6 +139,7 @@ $(DIAGRAM_DIR)/%.json: $(SRCS)
 
 $(DIAGRAM_DIR)/%.svg: $(DIAGRAM_DIR)/%.json
 	netlistsvg $< -o $@
+	sed -z -i 's/<svg[^>]*>/&<rect width="100%" height="100%" fill="white"\/>/' $@
 
 .SECONDARY: $(DIAGRAMS:.svg=.json)
 
