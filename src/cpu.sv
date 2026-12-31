@@ -60,7 +60,7 @@ module cpu(
         .mem_data(mem_read_result_1),
 
         .is_jump(control.is_jump),
-        .branch_taken(control.is_branch && alu_out == 1), // Decoder will set ALU to the correct compare function
+        .branch_taken(control.is_branch && alu_out[0] == 1), // Decoder will set ALU to the correct compare function
         .is_register_jump(control.is_register_jump),
         .jump_offset(control.jump_offset),
         .rs1(rf_out_a),
@@ -94,9 +94,6 @@ module cpu(
         .out(alu_out)
     );
 
-    // Only writes if control line is set
-    // assign mem_address_2 = alu_out;
-    // assign mem_write_data = rf_out_b;
     assign mem_write = control.is_load_store && !reset;
 
 endmodule
