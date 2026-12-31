@@ -182,8 +182,6 @@ module decoder(
         // Both zero
         control.rf_read_addr_a = 0;
         control.rf_read_addr_b = 0;
-        control.rf_read = 1;
-        control.rf_write = 0;
         
         control.is_jump = 0;
         control.is_branch = 0;
@@ -195,7 +193,7 @@ module decoder(
         control.load_store_read_not_write = 0;
         control.is_load_store = 0;
 
-        control.rf_write_addr = rd; // Write is disabled by default anyway, but rd will already be set
+        control.rf_write_addr = 0;
 
         case (final_opcode)
             // Unconditional jumps
@@ -207,7 +205,7 @@ module decoder(
                 control.alu_input_imm = 32'd4;
                 control.alu_use_imm = 1;
                 control.alu_use_pc_as_a = 1;
-                control.rf_write = 1;
+                control.rf_write_addr = rd;
                 // pc' =  pc + (offset << 1) handled by fetch unit
                 control.is_jump = 1;
                 control.jump_offset = j_immediate_sign_extended;
@@ -218,7 +216,7 @@ module decoder(
                 control.alu_input_imm = 32'd4;
                 control.alu_use_imm = 1;
                 control.alu_use_pc_as_a = 1;
-                control.rf_write = 1;
+                control.rf_write_addr = rd;
 
                 // Fetch unit needs rs1 to compute jump address
                 // pc' = rs1 + offset
@@ -256,7 +254,7 @@ module decoder(
                 control.alu_input_imm = (final_opcode == OP_LUI || final_opcode == OP_AUIPC) ? (u_immediate << 12) : i_immediate_sign_extended;
                 control.rf_read_addr_a = (final_opcode == OP_LUI ? 0 : rs1);
                 control.alu_use_pc_as_a = (final_opcode == OP_AUIPC); // Add u-immediate to pc and store in rd
-                control.rf_write = 1;
+                control.rf_write_addr = rd;
 
                 // TODO Separate LUI and AUIPC
                 
@@ -279,7 +277,7 @@ module decoder(
                 control.alu_use_imm = 0;
                 control.rf_read_addr_a = rs1;
                 control.rf_read_addr_b = rs2;
-                control.rf_write = 1;
+                control.rf_write_addr = rd;
                 
                 case (final_opcode)
                     OP_ADD: control.alu_function = ADD;
@@ -330,7 +328,7 @@ module decoder(
                     OP_LB, OP_LBU: control.load_store_size = 0; 
                 endcase
 
-                control.rf_write = 1;
+                control.rf_write_addr = rd;
             end
             
             default: begin

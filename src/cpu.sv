@@ -6,8 +6,6 @@ typedef struct packed {
     logic[4:0] rf_write_addr;
     logic[4:0] rf_read_addr_a;
     logic[4:0] rf_read_addr_b;
-    logic rf_read;
-    logic rf_write;
     logic is_jump;
     logic is_branch;
     logic is_register_jump;
@@ -83,8 +81,6 @@ module cpu(
         .read_addr_b(control.rf_read_addr_b),
         .write_addr(control.rf_write_addr),
         .write_value(control.is_load_store ? load_store_out : alu_out),
-        .read_enable(control.rf_read),
-        .write_enable(control.rf_write),
 
         .out_a(rf_out_a),
         .out_b(rf_out_b)
